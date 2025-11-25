@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskAlly | AI-Powered Support for Small Business</title>
+    <meta name="description" content="We run your business tools in the background so you don't have to.">
+    
+    <!-- Fonts: Manrope for that modern, human-friendly feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons: Lucide (Clean, modern outlines) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config for specific colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            teal: '#0FB9B1',
+                            navy: '#1A3353',
+                            light: '#F8FAFC',
+                            surface: '#FFFFFF'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(26, 51, 83, 0.05)',
+                        'soft-hover': '0 20px 40px -5px rgba(26, 51, 83, 0.08)',
+                        'glow': '0 0 20px rgba(15, 185, 177, 0.3)',
+                        'card-glow': '0 0 40px -10px rgba(15, 185, 177, 0.15)',
+                    },
+                    backgroundImage: {
+                        'gradient-mesh': 'radial-gradient(at 0% 0%, hsla(178,78%,45%,0.1) 0px, transparent 50%), radial-gradient(at 100% 0%, hsla(214,52%,21%,0.05) 0px, transparent 50%), radial-gradient(at 100% 100%, hsla(178,78%,45%,0.05) 0px, transparent 50%)',
+                        'noise': "url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%220.05%22/%3E%3C/svg%3E')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        @keyframes shine {
+            100% { left: 125%; }
+        }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delay { animation: float 7s ease-in-out infinite 1.5s; }
+        .animate-float-delay-2 { animation: float 8s ease-in-out infinite 0.5s; }
+        
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            border: 2px solid #0FB9B1;
+            animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Shine Effect for Buttons/Cards */
+        .shine-hover {
+            position: relative;
+            overflow: hidden;
+        }
+        .shine-hover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 100%);
+            transform: skewX(-25deg);
+            transition: none;
+            pointer-events: none;
+        }
+        .shine-hover:hover::after {
+            animation: shine 0.75s;
+        }
+
+        /* Scroll Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-100 { transition-delay: 0.1s; }
+        .reveal-delay-200 { transition-delay: 0.2s; }
+        .reveal-delay-300 { transition-delay: 0.3s; }
+
+        /* Page Transitions */
+        .page-section {
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .hidden-page {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        /* Glass Card Enhanced */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(15, 185, 177, 0.3);
+            box-shadow: 0 20px 40px -5px rgba(15, 185, 177, 0.1);
+        }
+
+        /* Dot Pattern Background */
+        .bg-dots {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-600 antialiased bg-slate-50 overflow-x-hidden selection:bg-brand-teal selection:text-white">
+
+    <!-- NAVIGATION -->
+    <nav class="fixed w-full z-50 bg-white/80 backdrop-blur-lg border-b border-white/20 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer group" onclick="showPage('home')">
+                    <img src="https://i.ibb.co.com/Z63cKvMx/Transparent.png" alt="TaskAlly Logo" class="h-8 w-auto object-contain hover:opacity-90 transition-opacity">
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="showPage('home')" class="text-sm font-semibold text-slate-600 hover:text-brand-teal transition-colors relative group">
+                        Home
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-teal transition-all group-hover:w-full"></span>
+                    </button>
+                    <button class="text-sm font-semibold text-slate-600 hover:text-brand-teal transition-colors relative group">
+                        How it Works
+                         <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-teal transition-all group-hover:w-full"></span>
+                    </button>
+                    <button onclick="showPage('pricing')" class="text-sm font-semibold text-slate-600 hover:text-brand-teal transition-colors relative group">
+                        Pricing
+                         <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-teal transition-all group-hover:w-full"></span>
+                    </button>
+                    <button class="bg-brand-navy text-white px-6 py-2.5 rounded-full text-sm font-bold hover:shadow-lg hover:shadow-brand-navy/20 hover:-translate-y-0.5 transition-all shine-hover">
+                        Get Started
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand-navy focus:outline-none p-2 rounded-md hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-xl border-t border-gray-100 p-4 absolute w-full shadow-xl">
+            <div class="flex flex-col space-y-4">
+                <button onclick="showPage('home')" class="text-left font-medium text-slate-600 p-2 hover:bg-slate-50 rounded-lg">Home</button>
+                <button onclick="showPage('pricing')" class="text-left font-medium text-slate-600 p-2 hover:bg-slate-50 rounded-lg">Pricing</button>
+                <button class="text-left font-medium text-brand-teal p-2 hover:bg-teal-50 rounded-lg">Contact Sales</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="pt-20">
+
+        <!-- ========================================= -->
+        <!-- HOMEPAGE -->
+        <!-- ========================================= -->
+        <div id="home-page" class="page-section">
+            
+            <!-- HERO SECTION -->
+            <section class="relative overflow-hidden py-20 lg:py-32 bg-gradient-mesh">
+                <!-- Background Image Overlay -->
+                <div class="absolute inset-0 z-0 select-none pointer-events-none">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=2564&ixlib=rb-4.0.3" alt="" class="w-full h-full object-cover opacity-30 mix-blend-overlay">
+                    <!-- Gradient overlays to ensure text readability -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-50 via-white/60 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-slate-50"></div>
+                </div>
+
+                <!-- Decorative Blobs -->
+                <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-teal/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+                <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-navy/5 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/2"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                        
+                        <!-- Text Content -->
+                        <div class="max-w-2xl reveal active">
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 backdrop-blur-sm border border-brand-teal/20 text-brand-teal text-xs font-bold tracking-wide shadow-sm mb-8 animate-float">
+                                <span class="relative flex h-2 w-2">
+                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-teal opacity-75"></span>
+                                  <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-teal"></span>
+                                </span>
+                                INTELLIGENT BUSINESS SUPPORT
+                            </div>
+                            <h1 class="text-5xl lg:text-7xl font-extrabold text-brand-navy leading-[1.1] tracking-tight mb-6">
+                                AI support,<br>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-teal to-blue-600">handled for you.</span>
+                            </h1>
+                            <p class="text-lg lg:text-xl text-slate-500 mb-10 leading-relaxed max-w-lg">
+                                We set up and run the tools behind the scenes, managing your calls, bookings, and messages. No dashboards to learn.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <button class="relative bg-brand-teal text-white px-8 py-4 rounded-full font-bold shadow-lg shadow-brand-teal/30 hover:shadow-brand-teal/50 hover:-translate-y-1 transition-all overflow-hidden group shine-hover">
+                                    <span class="relative z-10 flex items-center gap-2">
+                                        See How It Works
+                                        <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                                    </span>
+                                </button>
+                                <button onclick="showPage('pricing')" class="px-8 py-4 rounded-full font-bold text-brand-navy border-2 border-slate-200 hover:border-brand-navy hover:bg-white transition-all bg-white/50 backdrop-blur-sm">
+                                    View Pricing
+                                </button>
+                            </div>
+                            
+                            <!-- Mini Social Proof -->
+                            <div class="mt-10 flex items-center gap-4 text-sm text-slate-400 font-medium">
+                                <div class="flex -space-x-2">
+                                    <div class="w-8 h-8 rounded-full bg-slate-200 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-500">A</div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-300 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-500">B</div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-400 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-500">C</div>
+                                </div>
+                                <span>Trusted by 100+ businesses</span>
+                            </div>
+                        </div>
+
+                        <!-- Abstract Visual -->
+                        <div class="relative h-[500px] w-full flex items-center justify-center reveal reveal-delay-200">
+                            <!-- Abstract Geometric Composition -->
+                            <div class="relative w-full h-full perspective-1000">
+                                
+                                <!-- Central Core -->
+                                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 animate-float">
+                                    <div class="w-32 h-32 bg-gradient-to-br from-brand-navy to-slate-900 rounded-[2rem] shadow-2xl shadow-brand-navy/30 flex items-center justify-center relative border border-white/10">
+                                        <div class="absolute inset-0 bg-brand-teal/20 blur-xl rounded-full"></div>
+                                        <i data-lucide="cpu" class="w-12 h-12 text-brand-teal relative z-10"></i>
+                                        
+                                        <!-- Orbiting dots -->
+                                        <div class="absolute w-40 h-40 border border-brand-teal/20 rounded-full animate-spin-slow"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Floating Task Nodes -->
+                                <!-- Node 1: Phone -->
+                                <div class="absolute top-[20%] right-[20%] animate-float-delay bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-lg border border-white/50 flex gap-4 items-center max-w-[200px] z-30">
+                                    <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-green-600 shadow-sm">
+                                        <i data-lucide="phone-call" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <div class="h-2.5 w-20 bg-slate-200 rounded-full mb-2"></div>
+                                        <div class="h-2 w-12 bg-slate-100 rounded-full"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Node 2: Calendar -->
+                                <div class="absolute bottom-[20%] left-[15%] animate-float-delay-2 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-lg border border-white/50 flex gap-4 items-center max-w-[200px] z-30">
+                                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-sm">
+                                        <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <div class="h-2.5 w-24 bg-slate-200 rounded-full mb-2"></div>
+                                        <div class="h-2 w-16 bg-slate-100 rounded-full"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Node 3: Message -->
+                                <div class="absolute top-[30%] left-[10%] animate-float bg-white/80 backdrop-blur-sm p-3 rounded-xl shadow-md border border-white/50 z-10 scale-90 opacity-80">
+                                     <div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
+                                        <i data-lucide="message-square" class="w-4 h-4"></i>
+                                    </div>
+                                </div>
+                                
+                                <!-- Connecting Lines (SVG Animation) -->
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color:#0FB9B1;stop-opacity:0" />
+                                            <stop offset="50%" style="stop-color:#0FB9B1;stop-opacity:0.5" />
+                                            <stop offset="100%" style="stop-color:#0FB9B1;stop-opacity:0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Curved paths connecting center to nodes -->
+                                    <path d="M300 250 Q 400 150 450 150" stroke="url(#lineGrad)" stroke-width="2" fill="none" class="animate-pulse" />
+                                    <path d="M300 250 Q 200 350 150 400" stroke="url(#lineGrad)" stroke-width="2" fill="none" class="animate-pulse" style="animation-delay: 1s"/>
+                                    <path d="M300 250 Q 150 200 100 200" stroke="url(#lineGrad)" stroke-width="1" fill="none" opacity="0.3" />
+                                    
+                                    <!-- Decorative circles -->
+                                    <circle cx="300" cy="250" r="150" stroke="#1A3353" stroke-width="1" fill="none" stroke-dasharray="10 10" opacity="0.1" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HOW IT WORKS -->
+            <section class="py-24 bg-white relative">
+                 <!-- Subtle background pattern -->
+                 <div class="absolute inset-0 bg-dots opacity-30 pointer-events-none"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="text-center mb-24 reveal">
+                        <span class="inline-block py-1 px-3 rounded-full bg-brand-light border border-slate-200 text-brand-teal font-bold tracking-wider text-xs uppercase mb-4 shadow-sm">Simplified Process</span>
+                        <h2 class="text-4xl font-extrabold text-brand-navy mb-4">It’s not software. It’s a service.</h2>
+                        <p class="text-slate-500 max-w-2xl mx-auto text-lg">Most AI tools require you to manage them. We take a different approach.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
+                        <!-- Connector Line -->
+                        <div class="hidden md:block absolute top-16 left-[15%] right-[15%] h-[3px] bg-gradient-to-r from-slate-100 via-brand-teal to-slate-100 rounded-full -z-10 opacity-30"></div>
+
+                        <!-- Step 1 -->
+                        <div class="relative text-center group reveal reveal-delay-100">
+                            <div class="relative w-32 h-32 mx-auto mb-10 transition-transform duration-500 hover:-translate-y-2">
+                                <div class="absolute inset-0 bg-brand-teal rounded-full blur-2xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
+                                <div class="relative w-full h-full bg-white rounded-full shadow-lg border-4 border-slate-50 flex items-center justify-center group-hover:border-brand-teal/20 transition-colors duration-300">
+                                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center relative overflow-hidden group-hover:bg-brand-light transition-colors">
+                                         <i data-lucide="settings-2" class="w-8 h-8 text-brand-navy relative z-10 group-hover:scale-110 transition-transform"></i>
+                                         <div class="absolute top-0 right-0 w-4 h-4 bg-brand-teal rounded-full text-[10px] text-white flex items-center justify-center font-bold">1</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold text-brand-navy mb-3">We Setup</h3>
+                            <p class="text-slate-500 leading-relaxed px-6">We configure the AI agents tailored to your specific business rules and tone.</p>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="relative text-center group reveal reveal-delay-200">
+                            <div class="relative w-32 h-32 mx-auto mb-10 transition-transform duration-500 hover:-translate-y-2">
+                                <div class="absolute inset-0 bg-brand-navy rounded-full blur-2xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
+                                <div class="relative w-full h-full bg-white rounded-full shadow-lg border-4 border-slate-50 flex items-center justify-center group-hover:border-brand-navy/20 transition-colors duration-300">
+                                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center relative overflow-hidden group-hover:bg-brand-light transition-colors">
+                                         <i data-lucide="cpu" class="w-8 h-8 text-brand-navy relative z-10 group-hover:scale-110 transition-transform"></i>
+                                         <div class="absolute top-0 right-0 w-4 h-4 bg-brand-teal rounded-full text-[10px] text-white flex items-center justify-center font-bold">2</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold text-brand-navy mb-3">We Run</h3>
+                            <p class="text-slate-500 leading-relaxed px-6">The system runs in the background. Calls and bookings happen automatically.</p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative text-center group reveal reveal-delay-300">
+                            <div class="relative w-32 h-32 mx-auto mb-10 transition-transform duration-500 hover:-translate-y-2">
+                                <div class="absolute inset-0 bg-green-500 rounded-full blur-2xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
+                                <div class="relative w-full h-full bg-white rounded-full shadow-lg border-4 border-slate-50 flex items-center justify-center group-hover:border-brand-teal/20 transition-colors duration-300">
+                                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center relative overflow-hidden group-hover:bg-brand-light transition-colors">
+                                         <i data-lucide="coffee" class="w-8 h-8 text-brand-navy relative z-10 group-hover:scale-110 transition-transform"></i>
+                                         <div class="absolute top-0 right-0 w-4 h-4 bg-brand-teal rounded-full text-[10px] text-white flex items-center justify-center font-bold">3</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold text-brand-navy mb-3">You Relax</h3>
+                            <p class="text-slate-500 leading-relaxed px-6">You get a summary of activity. No logging in, no tweaking settings.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BENEFITS GRID -->
+            <section class="py-24 bg-brand-light relative overflow-hidden">
+                <!-- Textured Background -->
+                <div class="absolute inset-0 bg-noise opacity-[0.4] pointer-events-none"></div>
+                <!-- Gradient Blobs -->
+                <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-teal/5 rounded-full blur-[100px]"></div>
+                <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-navy/5 rounded-full blur-[100px]"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="text-center mb-16 reveal">
+                        <h2 class="text-4xl font-extrabold text-brand-navy tracking-tight">Everything handled for you</h2>
+                        <p class="mt-4 text-slate-500">Comprehensive support that feels like magic.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Card 1 -->
+                        <div class="glass-card p-8 rounded-3xl hover:-translate-y-2 transition-all duration-300 group reveal">
+                            <div class="w-14 h-14 bg-gradient-to-br from-brand-teal/10 to-transparent rounded-2xl flex items-center justify-center text-brand-teal mb-6 border border-brand-teal/20 group-hover:bg-brand-teal group-hover:text-white transition-all duration-300">
+                                <i data-lucide="phone-incoming" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-navy mb-3">24/7 Call Handling</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">Never miss a lead. Our AI answers questions and qualifies callers instantly.</p>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="glass-card p-8 rounded-3xl hover:-translate-y-2 transition-all duration-300 group reveal reveal-delay-100">
+                            <div class="w-14 h-14 bg-gradient-to-br from-blue-100/50 to-transparent rounded-2xl flex items-center justify-center text-blue-600 mb-6 border border-blue-200/50 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                                <i data-lucide="clock" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-navy mb-3">Smart Scheduling</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">Appointments land directly in your calendar without the back-and-forth emails.</p>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="glass-card p-8 rounded-3xl hover:-translate-y-2 transition-all duration-300 group reveal reveal-delay-200">
+                            <div class="w-14 h-14 bg-gradient-to-br from-purple-100/50 to-transparent rounded-2xl flex items-center justify-center text-purple-600 mb-6 border border-purple-200/50 group-hover:bg-purple-600 group-hover:text-white transition-all duration-300">
+                                <i data-lucide="message-square" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-navy mb-3">Instant Messaging</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">Replies to SMS, WhatsApp, and social DMs instantly with perfect context.</p>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="glass-card p-8 rounded-3xl hover:-translate-y-2 transition-all duration-300 group reveal">
+                            <div class="w-14 h-14 bg-gradient-to-br from-orange-100/50 to-transparent rounded-2xl flex items-center justify-center text-orange-600 mb-6 border border-orange-200/50 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
+                                <i data-lucide="shield-check" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-navy mb-3">Zero Maintenance</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">We handle the updates and prompts. You just run your business.</p>
+                        </div>
+
+                        <!-- Card 5 -->
+                        <div class="glass-card p-8 rounded-3xl hover:-translate-y-2 transition-all duration-300 group reveal reveal-delay-100">
+                            <div class="w-14 h-14 bg-gradient-to-br from-pink-100/50 to-transparent rounded-2xl flex items-center justify-center text-pink-600 mb-6 border border-pink-200/50 group-hover:bg-pink-600 group-hover:text-white transition-all duration-300">
+                                <i data-lucide="layout-template" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-navy mb-3">No Dashboard</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">You don't need another login. We send summaries via email or text.</p>
+                        </div>
+
+                        <!-- Card 6 -->
+                        <div class="glass-card p-8 rounded-3xl hover:-translate-y-2 transition-all duration-300 group reveal reveal-delay-200">
+                            <div class="w-14 h-14 bg-gradient-to-br from-green-100/50 to-transparent rounded-2xl flex items-center justify-center text-green-600 mb-6 border border-green-200/50 group-hover:bg-green-600 group-hover:text-white transition-all duration-300">
+                                <i data-lucide="zap" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-navy mb-3">Admin Tasks</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">From following up on invoices to sorting emails, we handle the busy work.</p>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- CAPABILITIES LIST -->
+            <section class="py-24 bg-white">
+                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                     <div class="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-gray-100 pb-8 reveal">
+                        <div class="max-w-2xl">
+                            <h2 class="text-3xl font-extrabold text-brand-navy mb-4">Capabilities</h2>
+                            <p class="text-lg text-slate-500">From the front desk to the back office, TaskAlly handles the tasks that slow you down.</p>
+                        </div>
+                        <a href="#" onclick="showPage('pricing')" class="group flex items-center gap-2 text-brand-teal font-bold hover:text-brand-navy transition-colors mt-6 md:mt-0">
+                            View All Services 
+                            <span class="bg-brand-teal/10 p-1 rounded-full group-hover:bg-brand-navy/10 transition-colors">
+                                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </a>
+                    </div>
+                     
+                     <!-- Modern "Pill" Layout -->
+                     <div class="flex flex-wrap gap-4 reveal reveal-delay-100">
+                        <div class="group px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-teal hover:bg-white hover:shadow-lg hover:shadow-brand-teal/10 transition-all cursor-default flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-teal group-hover:scale-110 transition-transform"><i data-lucide="mic" class="w-5 h-5"></i></div>
+                            <span class="font-bold text-slate-700 group-hover:text-brand-navy">Phone Answering</span>
+                        </div>
+                        <div class="group px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-teal hover:bg-white hover:shadow-lg hover:shadow-brand-teal/10 transition-all cursor-default flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-teal group-hover:scale-110 transition-transform"><i data-lucide="calendar" class="w-5 h-5"></i></div>
+                            <span class="font-bold text-slate-700 group-hover:text-brand-navy">Booking Management</span>
+                        </div>
+                        <div class="group px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-teal hover:bg-white hover:shadow-lg hover:shadow-brand-teal/10 transition-all cursor-default flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-teal group-hover:scale-110 transition-transform"><i data-lucide="mail" class="w-5 h-5"></i></div>
+                            <span class="font-bold text-slate-700 group-hover:text-brand-navy">Inbox Triage</span>
+                        </div>
+                        <div class="group px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-teal hover:bg-white hover:shadow-lg hover:shadow-brand-teal/10 transition-all cursor-default flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-teal group-hover:scale-110 transition-transform"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                            <span class="font-bold text-slate-700 group-hover:text-brand-navy">Invoice Follow-up</span>
+                        </div>
+                        <div class="group px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-teal hover:bg-white hover:shadow-lg hover:shadow-brand-teal/10 transition-all cursor-default flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-teal group-hover:scale-110 transition-transform"><i data-lucide="users" class="w-5 h-5"></i></div>
+                            <span class="font-bold text-slate-700 group-hover:text-brand-navy">Lead Qualification</span>
+                        </div>
+                        <div class="group px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-brand-teal hover:bg-white hover:shadow-lg hover:shadow-brand-teal/10 transition-all cursor-default flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-teal group-hover:scale-110 transition-transform"><i data-lucide="database" class="w-5 h-5"></i></div>
+                            <span class="font-bold text-slate-700 group-hover:text-brand-navy">CRM Entry</span>
+                        </div>
+                     </div>
+                 </div>
+            </section>
+
+            <!-- CTA SECTION -->
+            <section class="py-32 relative overflow-hidden bg-brand-navy">
+                <div class="absolute inset-0 bg-noise opacity-[0.05]"></div>
+                <!-- Northern Lights Effect -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full">
+                     <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-teal rounded-full blur-[150px] opacity-30 animate-pulse"></div>
+                     <div class="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-600 rounded-full blur-[150px] opacity-20"></div>
+                </div>
+                
+                <div class="max-w-4xl mx-auto px-4 text-center relative z-10 reveal">
+                    <h2 class="text-4xl md:text-6xl font-extrabold text-white mb-8 leading-tight">Let us run your business tools<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-teal to-cyan-200">in the background.</span></h2>
+                    <p class="text-xl text-slate-300 mb-12 max-w-2xl mx-auto font-light">Reclaim 10+ hours a week. No setup fees, no complex software.</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button class="bg-brand-teal text-white px-10 py-5 rounded-full font-bold shadow-glow text-lg hover:scale-105 transition-transform duration-200 hover:bg-[#0EC7BE] shine-hover">
+                            Start Free Consultation
+                        </button>
+                    </div>
+                    <p class="mt-8 text-sm text-slate-400">No credit card required for consultation.</p>
+                </div>
+            </section>
+
+        </div> <!-- End of Home Page -->
+
+
+        <!-- ========================================= -->
+        <!-- PRICING PAGE (Inner Page) -->
+        <!-- ========================================= -->
+        <div id="pricing-page" class="hidden-page page-section">
+            
+            <section class="py-24 bg-gradient-mesh min-h-screen relative overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                        <span class="inline-block py-1 px-3 rounded-full bg-white/50 border border-brand-navy/10 text-brand-teal font-bold tracking-wider text-xs uppercase mb-4 backdrop-blur-sm">Pricing</span>
+                        <h1 class="text-4xl lg:text-6xl font-extrabold text-brand-navy mb-6">Simple, transparent pricing.</h1>
+                        <p class="text-xl text-slate-500">Choose the level of support your business needs. We handle the setup and maintenance for all plans.</p>
+                    </div>
+
+                    <!-- Pricing Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                        
+                        <!-- Basic Plan -->
+                        <div class="bg-white/80 backdrop-blur-md rounded-[2rem] p-8 border border-white shadow-soft hover:shadow-lg transition-all reveal reveal-delay-100 group">
+                            <h3 class="text-2xl font-bold text-brand-navy mb-2">Starter</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-4xl font-extrabold text-brand-navy">$199</span>
+                                <span class="text-slate-500 ml-2 font-medium">/month</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mb-8 border-b border-gray-100 pb-8">Perfect for solo entrepreneurs needing basic call handling.</p>
+                            
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> AI Receptionist (Business Hours)
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> Basic Call Filtering
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> Email Summaries
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-400">
+                                    <i data-lucide="minus-circle" class="w-5 h-5"></i> No Scheduling
+                                </li>
+                            </ul>
+                            <button class="w-full py-4 rounded-xl border-2 border-slate-100 text-brand-navy font-bold hover:border-brand-navy hover:bg-brand-navy hover:text-white transition-all">Choose Starter</button>
+                        </div>
+
+                        <!-- Pro Plan (Highlighted) -->
+                        <div class="bg-brand-navy rounded-[2rem] p-8 border border-brand-navy shadow-2xl relative transform md:-translate-y-6 reveal z-10 group overflow-hidden">
+                             <!-- Glow Effect -->
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-brand-teal/20 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2"></div>
+                            
+                            <div class="pulse-ring"></div>
+                            <div class="absolute top-0 right-0 left-0 -mt-4 flex justify-center">
+                                <span class="bg-brand-teal text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wide shadow-lg">Most Popular</span>
+                            </div>
+                            
+                            <h3 class="text-2xl font-bold text-white mb-2 relative z-10">Growth</h3>
+                            <div class="flex items-baseline mb-6 relative z-10">
+                                <span class="text-5xl font-extrabold text-white">$499</span>
+                                <span class="text-slate-300 ml-2 font-medium">/month</span>
+                            </div>
+                            <p class="text-sm text-slate-300 mb-8 border-b border-white/10 pb-8 relative z-10">Full admin support for growing small businesses.</p>
+                            
+                            <ul class="space-y-5 mb-10 relative z-10">
+                                <li class="flex items-center gap-3 text-sm text-white font-medium">
+                                    <div class="bg-brand-teal/20 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-brand-teal"></i></div>
+                                    24/7 AI Receptionist
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-white font-medium">
+                                    <div class="bg-brand-teal/20 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-brand-teal"></i></div>
+                                    Smart Scheduling & Calendar Sync
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-white font-medium">
+                                    <div class="bg-brand-teal/20 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-brand-teal"></i></div>
+                                    SMS & WhatsApp Replies
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-white font-medium">
+                                    <div class="bg-brand-teal/20 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-brand-teal"></i></div>
+                                    Daily Activity Digest
+                                </li>
+                            </ul>
+                            <button class="w-full py-4 rounded-xl bg-brand-teal text-white font-bold hover:bg-[#0EC7BE] hover:shadow-glow transition-all transform hover:-translate-y-1 relative z-10 shine-hover">Choose Growth</button>
+                        </div>
+
+                        <!-- Enterprise/Custom Plan -->
+                        <div class="bg-white/80 backdrop-blur-md rounded-[2rem] p-8 border border-white shadow-soft hover:shadow-lg transition-all reveal reveal-delay-200 group">
+                            <h3 class="text-2xl font-bold text-brand-navy mb-2">Partner</h3>
+                            <div class="flex items-baseline mb-6">
+                                <span class="text-4xl font-extrabold text-brand-navy">$899</span>
+                                <span class="text-slate-500 ml-2 font-medium">/month</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mb-8 border-b border-gray-100 pb-8">Complex workflows managed completely for you.</p>
+                            
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> Everything in Growth
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> Custom Workflow Automation
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> Dedicated Success Manager
+                                </li>
+                                <li class="flex items-center gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-teal"></i> Priority Support
+                                </li>
+                            </ul>
+                            <button class="w-full py-4 rounded-xl border-2 border-slate-100 text-brand-navy font-bold hover:border-brand-navy hover:bg-brand-navy hover:text-white transition-all">Contact Sales</button>
+                        </div>
+
+                    </div>
+                    
+                    <!-- Money Back Guarantee / Trust -->
+                    <div class="mt-20 text-center reveal">
+                        <div class="inline-flex items-center gap-2 bg-white px-6 py-3 rounded-full border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-brand-teal"></i>
+                            <span class="text-sm text-slate-600 font-bold">30-Day Satisfaction Guarantee. Cancel anytime.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 border-t border-gray-200 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-1">
+                     <div class="flex items-center mb-6">
+                        <img src="https://i.ibb.co.com/Z63cKvMx/Transparent.png" alt="TaskAlly Logo" class="h-8 w-auto object-contain">
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                        Empowering small businesses with invisible, AI-driven support. We handle the tech so you can handle the business.
+                    </p>
+                    
+                    <!-- Newsletter Signup Mockup -->
+                    <div class="mt-6">
+                        <p class="text-xs font-bold text-brand-navy uppercase mb-2">Stay Updated</p>
+                        <div class="flex">
+                            <input type="email" placeholder="Enter your email" class="bg-white border border-gray-200 rounded-l-lg px-4 py-2 text-sm w-full focus:outline-none focus:border-brand-teal">
+                            <button class="bg-brand-navy text-white px-4 py-2 rounded-r-lg hover:bg-brand-teal transition-colors"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-brand-navy mb-6">Company</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Blog</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-brand-navy mb-6">Services</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Call Handling</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Scheduling</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Admin Support</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-brand-navy mb-6">Legal</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition-colors">Security</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-400">
+                <p>&copy; 2024 TaskAlly Inc. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-brand-navy transition-colors bg-white p-2 rounded-full shadow-sm border border-gray-100"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                    <a href="#" class="hover:text-brand-navy transition-colors bg-white p-2 rounded-full shadow-sm border border-gray-100"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+                    <a href="#" class="hover:text-brand-navy transition-colors bg-white p-2 rounded-full shadow-sm border border-gray-100"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVITY SCRIPTS -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Scroll Reveal Observer
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Page Switching Logic
+        function showPage(pageId) {
+            // Hide all pages
+            document.getElementById('home-page').classList.add('hidden-page');
+            document.getElementById('pricing-page').classList.add('hidden-page');
+            
+            // Show specific page with a small timeout for transition effect
+            const selectedPage = document.getElementById(pageId + '-page');
+            selectedPage.classList.remove('hidden-page');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // Mobile Menu Toggle
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
